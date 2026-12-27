@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Die Retro-Sammlung</title>
+<style>
+:root{--blue:#05a;--orange:#f80;--bg:#101318;--line:#2c333d;--text:#eef1f5;--dim:#a3adba;--mono:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{padding:18px clamp(16px,4vw,48px) 6px}
+h1{margin:0;font-size:1.4rem;line-height:1.2}
+header p{margin:2px 0 0;color:var(--dim);font-size:.92rem}
+.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px clamp(16px,4vw,48px);background:var(--bg);border-bottom:1px solid var(--line)}
+.bar button,.bar input,.bar select{min-height:42px;padding:0 14px;border:1px solid var(--line);background:#191e26;border-radius:3px}
+.bar button{cursor:pointer}
+.bar button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.bar input{flex:1 1 170px;min-width:0}
+main{padding:28px clamp(16px,4vw,48px) 64px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,42vw),1fr));gap:28px 18px}
+.card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;border:0;background:none;text-align:left;cursor:pointer;min-width:0}
+.card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#191e26;border-radius:3px;transition:transform .18s}
+.card:hover img{transform:translateY(-5px)}
+.card b{display:block;margin-top:10px;line-height:1.25;overflow-wrap:anywhere}
+.card span{color:var(--dim);font-size:.88rem}
+#none{color:var(--dim)}
+dialog{width:min(1120px,100vw);max-width:none;height:min(860px,100dvh);max-height:none;margin:auto;padding:0;border:2px solid #fff;background:var(--bg);color:var(--text)}
+dialog::backdrop{background:#000b}
+dialog[open]{display:flex;flex-direction:column}
+.title{display:flex;align-items:stretch;background:#fff;color:var(--blue);font:700 1rem var(--mono);flex:none}
+.title h2{margin:0;padding:10px 12px;font:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.title i{flex:1;margin:9px 4px;min-width:12px;background:repeating-linear-gradient(var(--blue) 0 3px,#fff 3px 7px)}
+.title button{flex:none;width:46px;min-height:44px;border:0;border-left:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;font-size:1.1rem}
+.title button:focus-visible{outline-offset:-4px}
+.title button:hover{background:var(--orange);color:#000}
+.body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);flex:1;min-height:0}
+.photos{display:flex;flex-direction:column;min-height:0;background:#000}
+#big{flex:1;min-height:0;display:block}
+#big img{width:100%;height:100%;object-fit:contain;display:block}
+#thumbs{display:flex;gap:6px;padding:8px;overflow-x:auto;flex:none}
+#thumbs button{flex:none;padding:0;border:2px solid transparent;background:none;cursor:pointer;line-height:0}
+#thumbs button[aria-current=true]{border-color:var(--orange)}
+#thumbs img{width:58px;height:58px;object-fit:cover}
+.info{padding:24px;overflow-y:auto}
+.info ul{margin:0 0 20px;padding:0 0 18px;list-style:none;border-bottom:1px solid var(--line)}
+.info li{padding:2px 0;font-weight:600}
+.info p{margin:0 0 14px;white-space:pre-line;max-width:62ch}
+@media(max-width:760px){
+ .bar{position:static}
+ dialog{height:100dvh;border:0}
+ .body{display:block;overflow-y:auto}
+ #big{height:58dvh}
+ .info{overflow:visible;padding:20px 16px 40px}
+}
+@media(prefers-reduced-motion:reduce){.card img{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Die Retro-Sammlung</h1>
+<p id="lead"></p>
+</header>
+<div class="bar"><span id="groups" style="display:contents"></span>
+<input id="q" type="search" placeholder="Suchen" aria-label="Sammlung durchsuchen">
+<select id="sort" aria-label="Sortierung"><option value="">Wie ausgepackt</option><option value="year">Nach Jahr</option><option value="name">Nach Name</option></select></div>
+<main><div id="grid"></div><p id="none" hidden>Dazu ist nichts dabei.</p></main>
+<dialog id="d" aria-labelledby="t">
+<div class="title"><h2 id="t"></h2><i></i><button id="prev" aria-label="Vorheriges Stück">◀</button><button id="next" aria-label="Nächstes Stück">▶</button><button id="close" aria-label="Schließen">✕</button></div>
+<div class="body"><div class="photos"><a id="big" target="_blank" title="Foto groß öffnen"><img alt=""></a><div id="thumbs"></div></div><div class="info"><ul id="facts"></ul><div id="text"></div></div></div>
+</dialog>
+<script>
+const items=[{"id": "r-002", "name": "Assassin", "group": "Amiga-Spiele", "year": "1992", "maker": "Team17", "facts": ["Amiga", "Team17", "1992", "Big Box", "2 Disketten", "1 MB RAM nötig"], "text": ["Inhalt: Game Disk 1 und 2 (Originale, „Amiga Version 1“), Anleitung.", "Aufkleber „defekt“ (handschriftlich) auf dem Schachtelrücken; was defekt ist, steht nicht dabei. Aufdruck auf Diskette 1 leicht abgerieben. Schachtel: Ecken bestoßen, Einriss am Rücken."], "img": ["r-002-1", "r-002-2", "r-002-3", "r-002-4"]}, {"id": "r-003", "name": "Alien Breed II: The Horror Continues (AGA)", "group": "Amiga-Spiele", "year": "1993", "maker": "Team17", "facts": ["Amiga 1200/4000 (AGA)", "Team17", "1993", "Big Box", "3 Disketten + Bonusspiel Apache"], "text": ["Läuft nur auf A1200/A4000 (AGA).", "Inhalt: Disk 1–3 (Originale), Bonusdiskette „Apache“ (Originaldiskette, laut Aufdruck für jeden Amiga), Anleitung, Beiblatt zu Apache und zur Overdrive-Demo.", "Schachtel: Aufkleber „Limited Offer – Free Game Enclosed – Apache“, Oberfläche berieben."], "img": ["r-003-1", "r-003-2", "r-003-3"]}, {"id": "r-004", "name": "Pinball Dreams + Pinball Fantasies (Special Edition)", "group": "Amiga-Spiele", "year": "", "maker": "21st Century Entertainment / Digital Illusions", "facts": ["Amiga", "21st Century Entertainment / Digital Illusions", "Big Box", "5 Disketten", "1 MB Chip-RAM nötig"], "text": ["Beide Flipperspiele in einer Schachtel, zusammen 8 Tische. Disketten © 1992.", "Inhalt: Pinball Dreams Disk 1 und 2, Pinball Fantasies Disk 1, Course Disk 1 und Course Disk 2 (Originale), Anleitung, Registrierkarte, Bestellkarte T-Shirt.", "Zusätzlich eine Fujifilm-Diskette, handschriftlich „Pinball-Dreams Disk II“ (vermutlich Kopie; evtl. weil das Original Probleme machte).", "Schachtel: Vorderseite mit Knitterfalten und berieben."], "img": ["r-004-1", "r-004-2", "r-004-3"]}, {"id": "r-005", "name": "G-Nome", "group": "PC-Spiele", "year": "1996", "maker": "7th Level / Bomico", "facts": ["PC (Windows 95)", "7th Level / Bomico", "1996", "deutsche Fassung", "Big Box", "CD"], "text": ["3D-Mech-Simulation, USK 16.", "Inhalt: CD-Hülle mit Benutzerhandbuch, Handbuch, Heft „Angriff ist die beste Verteidigung“, Garantiekarte.", "Schachtel: Kanten und Ecken bestoßen."], "img": ["r-005-1", "r-005-2", "r-005-3"]}, {"id": "r-006", "name": "Sinistar: Unleashed", "group": "PC-Spiele", "year": "1999", "maker": "THQ / GameFX", "facts": ["PC (Windows)", "THQ / GameFX", "1999", "deutsche Fassung", "Big Box mit Klappdeckel", "CD"], "text": ["Weltraum-Shooter, Nachfolger des Arcade-Spiels Sinistar.", "Inhalt: CD-Hülle, Handbuch, Karton-Einsatz.", "Schachtel: Rest eines abgezogenen Aufklebers vorn, Kanten bestoßen und berieben."], "img": ["r-006-1", "r-006-2", "r-006-3", "r-006-4"]}, {"id": "r-007", "name": "Command & Conquer: Der Tiberiumkonflikt (Windows 95)", "group": "PC-Spiele", "year": "1997", "maker": "Westwood / Electronic Arts", "facts": ["PC (Windows 95)", "Westwood / Electronic Arts", "1997", "SVGA-Version", "deutsch", "Big Box", "2 CDs"], "text": ["Windows-95-Fassung mit Theme-Pack (© 1995, 1997). USK 16.", "Inhalt: 2-CD-Hülle, Gefechtshandbuch, EA-Registrierungskarte.", "Schachtel: guter Zustand, Kanten leicht berieben."], "img": ["r-007-1", "r-007-2", "r-007-3"]}, {"id": "r-008", "name": "Pinball Illusions (AGA)", "group": "Amiga-Spiele", "year": "1994", "maker": "21st Century Entertainment / Digital Illusions", "facts": ["Amiga 1200/4000 (AGA)", "21st Century Entertainment / Digital Illusions", "1994", "Big Box", "4 Disketten"], "text": ["Läuft nur auf A1200/A4000. Drei Tische: Law 'n Justice, Babewatch, Extreme Sports.", "Inhalt: Disk 1–4 (Originale), Anleitung, Registrierkarte.", "Schachtel: vorn sehr gut, Kanten hinten berieben."], "img": ["r-008-1", "r-008-2", "r-008-3"]}, {"id": "r-009", "name": "Gloom Deluxe", "group": "Amiga-Spiele", "year": "1996", "maker": "Black Magic Software / Guildhall", "facts": ["Amiga 1200/4000", "Black Magic Software / Guildhall", "ca. 1996", "Big Box", "2 Disketten"], "text": ["Laut Aufkleber für A1200/A4000; andere Amigas nur mit 68020 oder besser und 2 MB RAM.", "Inhalt: Program Disk und Data Disk (Originale), Anleitung (CD32-Heft mit Aufklebern „Deluxe“ und „Amiga“), Registrierkarte.", "Zusätzlich Heftdiskette Nr. 129 von CU Amiga (März 1996) mit Demo-Level von Gloom Deluxe und 10 Levels für Worms.", "Erscheinungsjahr aus dem Datum der Heftdiskette geschätzt.", "Schachtel: Aufkleber „Gloom Deluxe“ vorn, leicht verzogen und berieben."], "img": ["r-009-1", "r-009-2", "r-009-3", "r-009-4"]}, {"id": "r-010", "name": "Johnny Herbert's Grand Prix Championship 1998", "group": "PC-Spiele", "year": "1998", "maker": "Midas Interactive / Reality", "facts": ["PC (Windows 95)", "Midas Interactive / Reality", "1998", "deutsch", "Big Box", "CD"], "text": ["Formel-1-Rennspiel mit 3dfx-Unterstützung.", "Inhalt: CD-Hülle, Handbuch, Autogrammkarte Johnny Herbert (Unterschrift vermutlich gedruckt), Antwortkarte Midas.", "Schachtel: guter Zustand."], "img": ["r-010-1", "r-010-2", "r-010-3"]}, {"id": "r-011", "name": "Superbike World Championship", "group": "PC-Spiele", "year": "1999", "maker": "EA Sports / Milestone", "facts": ["PC (Windows 95/98)", "EA Sports / Milestone", "1999", "deutsch", "Big Box", "CD"], "text": ["Motorrad-Rennspiel. Jahr nach den aufgeklebten Testwertungen (3–4/99).", "Inhalt: CD-Hülle, Handbuch, EA-Registrierungskarte, Blatt Systemanforderungen, Warnzettel zum CIH-Virus.", "Schachtel: Aufkleber mit Testwertungen vorn, Kanten leicht berieben."], "img": ["r-011-1", "r-011-2", "r-011-3"]}, {"id": "r-012", "name": "Cold Blood", "group": "PC-Spiele", "year": "2000", "maker": "Revolution Software / Ubi Soft", "facts": ["PC", "Revolution Software / Ubi Soft", "2000", "deutsch", "Big Box", "CDs"], "text": ["Agenten-Thriller. USK 12.", "Inhalt: Klapphülle mit CDs, Handbuch, Tastenschablone für Saitek PC Dash 2, 2 Kundenkarten.", "Handbuch vorn mit Abrieb. Schachtel: guter Zustand, Ecken leicht bestoßen."], "img": ["r-012-1", "r-012-2", "r-012-3"]}, {"id": "r-013", "name": "Assassin: Special Edition", "group": "Amiga-Spiele", "year": "1993", "maker": "Team17 (Classic-Reihe)", "facts": ["Amiga", "Team17 (Classic-Reihe)", "1993", "kleine Schachtel", "2 Disketten", "1 MB RAM nötig"], "text": ["Überarbeitete Neuauflage von Assassin, laut Aufdruck für jeden Amiga.", "Inhalt: Disk 1 und 2 (Originale), Anleitung.", "Schachtel: Ecken und Kanten bestoßen, Knick vorn oben rechts."], "img": ["r-013-1", "r-013-2", "r-013-3"]}, {"id": "r-014", "name": "Gold Games 6", "group": "PC-Spiele", "year": "2002", "maker": "Ubi Soft", "facts": ["PC (Windows 95/98/ME)", "Ubi Soft", "2002", "deutsch", "Sammlung mit 15 Spielen", "CDs"], "text": ["Enthaltene Spiele laut Schachtel: Die Siedler IV, Rayman M, Gothic, Grandia II (Spiel englisch, Handbuch deutsch), Silent Hunter II, Pool of Radiance: Ruins of Myth Drannor, Battle Realms, Warlords Battlecry II, Conflict Zone, Evil Twin, Der Weg nach El Dorado, Starlancer, Motocross Madness 2, Rally Championship 2002, Schiene & Straße. USK 16.", "Inhalt: zwei Stapel CDs in Folienhüllen.", "Schachtel: Kanten und Ecken berieben, Rückseite zerkratzt."], "img": ["r-014-1", "r-014-2", "r-014-3"]}, {"id": "r-015", "name": "Alien Breed 3D (AGA)", "group": "Amiga-Spiele", "year": "1995", "maker": "Team17 / Ocean", "facts": ["Amiga 1200/4000 (AGA)", "Team17 / Ocean", "1995", "Big Box", "2 Disketten"], "text": ["Läuft nur auf A1200/A4000.", "Inhalt: Disk 1 und 2 (Originale), Anleitung, Code Book (Kopierschutz, wird zum Spielen gebraucht), Registrierkarte Team17, Antwortkarten Bomico, Bestellschein dynamic soft.", "Schachtel: Knick vorn oben links, Ecken bestoßen, kleine Abriebstellen hinten."], "img": ["r-015-1", "r-015-2", "r-015-3"]}, {"id": "r-016", "name": "Sound Studio (Oktalyzer, Sound Machine)", "group": "Amiga-Programme", "year": "", "maker": "media Verlagsgesellschaft", "facts": ["Amiga", "media Verlagsgesellschaft", "Reihe „Amiga kreativ“", "Musikprogramme", "5 Disketten", "1 MB RAM nötig"], "text": ["Musikpaket mit 8-Kanal-Editor Oktalyzer, Sound Machine und digitalen Instrumenten. Läuft laut Schachtel auf allen Amigas mit Kickstart 1.3/2.0/3.0.", "Inhalt: Disk 1–5 von 5.", "Schachtel: Ecken bestoßen, Knicke oben, Preis- und Lageraufkleber (59 DM)."], "img": ["r-016-1", "r-016-2", "r-016-3"]}, {"id": "r-017", "name": "Circus Attractions", "group": "Amiga-Spiele", "year": "1989", "maker": "Golden Goblins / Rainbow Arts", "facts": ["Amiga", "Golden Goblins / Rainbow Arts", "1989", "weiße Schachtel", "1 Originaldiskette"], "text": ["Schlichte weiße Schachtel mit Schwarzweißbild, Rücken beschriftet „Circus Attraction“, Rückseite unbedruckt. Vermutlich eine Sonder- oder Billigausgabe.", "Inhalt: Disk 1 (Original), Anleitung als Faltblatt (deutsch).", "Zusätzlich eine Diskette „Amiga Fun 2/94“, handschriftlich „Circus-Attractions“.", "Schachtel: vergilbt, Kanten geknickt."], "img": ["r-017-1", "r-017-2", "r-017-3"]}, {"id": "r-018", "name": "Oscar", "group": "Amiga-Spiele", "year": "1993", "maker": "Flair Software", "facts": ["Amiga", "Flair Software", "1993", "Big Box", "2 Disketten + A1200-Fassung auf 3 Disketten", "1 MB RAM nötig"], "text": ["Inhalt: Disk 1 und 2 für Amiga 500/600 (Originale), Anleitung.", "Dazu die A1200-Fassung aus dem Rechnerpaket „Desktop Dynamite“: Disk 1–3 (Originale, Commodore-Disketten) mit eigener Anleitung.", "Außerdem 3 Fujifilm-Disketten, handschriftlich „Oscar disk 1–3, Copy I, 19.12.93“ (Sicherheitskopien).", "Schachtel: guter Zustand, Ecken leicht bestoßen."], "img": ["r-018-1", "r-018-2", "r-018-3"]}, {"id": "r-019", "name": "Thunderhawk AH-73M", "group": "Amiga-Spiele", "year": "1992", "maker": "Core Design", "facts": ["Amiga", "Core Design", "1992", "Big Box", "2 Disketten"], "text": ["Hubschrauber-Simulation, Schachtelrückseite deutsch.", "Inhalt: Amiga Disk 1 und 2 (Originale), Anleitung.", "Schachtel: Ecken vorn abgestoßen, Kratzer unten links."], "img": ["r-019-1", "r-019-2", "r-019-3"]}, {"id": "r-020", "name": "T2: The Arcade Game (Terminator 2)", "group": "Amiga-Spiele", "year": "1993", "maker": "Acclaim / Virgin", "facts": ["Amiga", "Acclaim / Virgin", "1993", "Big Box", "2 Disketten", "1 MB RAM nötig"], "text": ["Umsetzung des Automatenspiels. Laut Aufdruck für A500, 500+, 600, 1200, 1500.", "Inhalt: Disk 1 und 2 (Originale), mehrsprachige Anleitung (auch deutsch).", "Schachtel: guter Zustand, gelber Preisaufkleber „19,95“ vorn."], "img": ["r-020-1", "r-020-2", "r-020-3"]}, {"id": "r-021", "name": "Wiz 'n' Liz: The Frantic Wabbit Wescue", "group": "Amiga-Spiele", "year": "1993", "maker": "Psygnosis", "facts": ["Amiga", "Psygnosis", "1993", "Big Box", "2 Disketten", "1 MB RAM nötig"], "text": ["Inhalt: Disk 1 und 2 (Originale, PAL), Anleitung, Fragebogen- und Registrierkarte, Innenkarton.", "Schachtel: langer Einriss auf der Rückseite oben links, offenbar mit Klebefilm überklebt; sonst farbfrisch."], "img": ["r-021-1", "r-021-2", "r-021-3", "r-021-4"]}, {"id": "r-022", "name": "Digita Wordworth (Sammlung) + Datastore 2", "group": "Amiga-Programme", "year": "1992", "maker": "Digita International", "facts": ["Amiga", "Digita International", "1992–1996", "Textverarbeitung und Datenbank", "23 Disketten ohne Schachtel"], "text": ["Inhalt (23 Disketten):\n- Wordworth, Amiga 1200/4000 Special Edition aus dem A1200-Paket „Desktop Dynamite“: Wordworth, WwSystem, WwSpell, WwThes, Agfa-Fonts, Print Manager (6)\n- Wordworth 3: Ww3Install 1–4 (1994) (4)\n- Wordworth 3 Reference Library (Agfa-Schriften): RefLibInstall 1–4 (1994) (4)\n- Wordworth 3.1, deutsch: Ww3.1Install 1–4 (1994/95) (4)\n- Datastore 2, deutsch: DSInstall (1996) (1)\n- Kopien von RefLibInstall 1–4, handschriftlich „A1200, Copy I, 10-10-94“ (4)", "Dazu 3 Original-Diskettenumschläge, einer handschriftlich „Datastore 2.0, 8-5-96“ und eingerissen."], "img": ["r-022-1", "r-022-2", "r-022-3"]}, {"id": "r-023", "name": "DarkSpyre", "group": "Amiga-Spiele", "year": "1990", "maker": "Event Horizon / Electronic Zoo", "facts": ["Amiga", "Event Horizon / Electronic Zoo", "1990", "Big Box", "2 Disketten", "mit deutscher Anleitung"], "text": ["Fantasy-Rollenspiel.", "Inhalt: Amiga Disk A und B (Originale), zwei Hefte „Hero's Guide“ (farbig und schwarzweiß, eines vermutlich die deutsche Fassung laut Aufkleber), englisches Beiblatt zur Bedienung.", "Schachtel: Kanten berieben, Aufkleber „Amiga“ und „Mit deutscher Anleitung“."], "img": ["r-023-1", "r-023-2", "r-023-3"]}];
+const $=id=>document.getElementById(id),el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+let group="",shown=items;
+const years=items.map(i=>+i.year).filter(Boolean);
+$("lead").textContent=`${items.length} Stücke sind bisher ausgepackt und fotografiert, von ${Math.min(...years)} bis ${Math.max(...years)}. Weitere Kisten folgen.`;
+for(const g of ["",...new Set(items.map(i=>i.group))]){
+ const n=g?items.filter(i=>i.group===g).length:items.length;
+ const b=el("button",{textContent:`${g||"Alles"} ${n}`,onclick(){group=g;for(const x of $("groups").children)x.setAttribute("aria-pressed",x===b);draw()}});
+ b.setAttribute("aria-pressed",!g);$("groups").append(b);
+}
+function draw(){
+ const q=$("q").value.trim().toLowerCase(),s=$("sort").value;
+ shown=items.filter(i=>(!group||i.group===group)&&(!q||[i.name,...i.facts,...i.text].join(" ").toLowerCase().includes(q)));
+ if(s)shown.sort((a,b)=>(s==="year"?(a.year||"9999").localeCompare(b.year||"9999"):0)||a.name.localeCompare(b.name,"de"));
+ $("grid").replaceChildren(...shown.map(i=>el("button",{className:"card",onclick(){location.hash=i.id}},
+  el("img",{src:`img/${i.img[0]}-s.webp`,alt:"",loading:"lazy"}),el("b",{textContent:i.name}),el("span",{textContent:[i.maker,i.year].filter(Boolean).join(", ")}))));
+ $("none").hidden=shown.length>0;
+}
+function photo(i,n){
+ $("big").href=`img/${i.img[n]}-l.webp`;
+ const im=$("big").firstChild;im.src=$("big").href;im.alt=`${i.name}, Foto ${n+1}`;
+ [...$("thumbs").children].forEach((b,k)=>b.setAttribute("aria-current",k===n));
+}
+function route(){
+ const i=items.find(x=>x.id===location.hash.slice(1));
+ if(!i){if($("d").open)$("d").close();return}
+ $("t").textContent=i.name;
+ $("facts").replaceChildren(...i.facts.map(f=>el("li",{textContent:f})));
+ $("text").replaceChildren(...i.text.map(p=>el("p",{textContent:p})));
+ $("thumbs").replaceChildren(...i.img.map((m,n)=>{const b=el("button",{onclick(){photo(i,n)}},el("img",{src:`img/${m}-s.webp`,alt:""}));b.setAttribute("aria-label",`Foto ${n+1}`);return b}));
+ photo(i,0);
+ if(!$("d").open)$("d").showModal();
+ document.querySelector(".info").scrollTop=document.querySelector(".body").scrollTop=0;
+}
+function shut(){if($("d").open)$("d").close();if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
+function step(n){const l=shown.length?shown:items,k=l.findIndex(i=>i.id===location.hash.slice(1));location.replace("#"+l[(k+n+l.length)%l.length].id)}
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);$("close").onclick=shut;
+$("d").onclick=e=>{if(e.target===$("d"))shut()};
+$("d").oncancel=e=>{e.preventDefault();shut()};$("d").onclose=shut;
+$("d").onkeydown=e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)};
+$("q").oninput=$("sort").onchange=draw;addEventListener("hashchange",route);draw();route();
+</script>
+</body>
+</html>
